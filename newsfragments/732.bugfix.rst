@@ -1,0 +1,1 @@
+Fix issuing a certificate with only a common name on cryptography 51, which rejects an empty subjectAltName extension.
