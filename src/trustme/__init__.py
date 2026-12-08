@@ -391,7 +391,7 @@ class CA:
             ski_ext.value
         )
 
-        cert = (
+        builder = (
             _cert_builder_common(
                 _name(
                     organization_unit_name or "Testing cert #" + random_text(),
@@ -408,13 +408,19 @@ class CA:
                 critical=True,
             )
             .add_extension(aki, critical=False)
-            .add_extension(
+        )
+        # An empty subjectAltName is invalid (RFC 5280 4.2.1.6), and
+        # cryptography >= 51 refuses to build one, so only add it when there
+        # are identities to put in it.
+        if identities:
+            builder = builder.add_extension(
                 x509.SubjectAlternativeName(
                     [_identity_string_to_x509(ident) for ident in identities]
                 ),
                 critical=True,
             )
-            .add_extension(
+        cert = (
+            builder.add_extension(
                 x509.KeyUsage(
                     digital_signature=True,
                     content_commitment=False,

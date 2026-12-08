@@ -491,6 +491,9 @@ def test_CN() -> None:
     cert = x509.load_pem_x509_certificate(pem)
     common_names = cert.subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_NAME)
     assert common_names[0].value == "woo"
+    # ...and has no subjectAltName, since an empty one is invalid
+    with pytest.raises(x509.ExtensionNotFound):
+        cert.extensions.get_extension_for_class(x509.SubjectAlternativeName)
 
     # Common name + SAN
     pem = ca.issue_cert("example.com", common_name="woo").cert_chain_pems[0].bytes()
